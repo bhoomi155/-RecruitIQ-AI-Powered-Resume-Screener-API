@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RecruitIQ — Screening Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <span class="brand-name">RecruitIQ</span>
+    </div>
+    <div class="topbar-tag">RESUME SCREENING CONSOLE</div>
+  </header>
+
+  <main class="console">
+
+    <!-- LEFT: INTAKE -->
+    <section class="panel intake" id="intakePanel">
+      <div class="panel-head">
+        <span class="panel-index">01</span>
+        <h2>Subject Intake</h2>
+      </div>
+
+      <form id="analyzeForm">
+        <label class="field">
+          <span class="field-label">Role title <em>(optional)</em></span>
+          <input type="text" id="jobTitle" placeholder="e.g. Senior Backend Engineer" />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Job description</span>
+          <textarea id="jobDescription" rows="9" placeholder="Paste the full job description here — requirements, responsibilities, required skills..." required></textarea>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Resume file</span>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="resumeFile" accept=".pdf,.docx,.txt" hidden required />
+            <div class="dropzone-inner" id="dropzoneInner">
+              <span class="dropzone-icon">⇪</span>
+              <span class="dropzone-text">Drop PDF / DOCX / TXT, or click to browse</span>
+            </div>
+          </div>
+        </label>
+
+        <button type="submit" class="btn-scan" id="scanBtn">
+          <span class="btn-scan-label">Run Analysis</span>
+          <span class="btn-scan-arrow">→</span>
+        </button>
+        <p class="error-msg" id="errorMsg" hidden></p>
+      </form>
+    </section>
+
+    <!-- RIGHT: READOUT -->
+    <section class="panel readout" id="readoutPanel">
+      <div class="panel-head">
+        <span class="panel-index">02</span>
+        <h2>Analysis Readout</h2>
+      </div>
+
+      <div class="readout-empty" id="readoutEmpty">
+        <span class="empty-glyph">◎</span>
+        <p>Submit a resume and job description to generate a match report.</p>
+      </div>
+
+
+      <div class="readout-content" id="readoutContent" hidden>
+
+        <div class="gauge-row">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 200 120" class="gauge-svg" id="gaugeSvg">
+              <path d="M 20 110 A 80 80 0 0 1 180 110" class="gauge-track" />
+              <path d="M 20 110 A 80 80 0 0 1 180 110" class="gauge-fill" id="gaugeFill" pathLength="100" />
+              <line x1="100" y1="110" x2="100" y2="40" class="gauge-needle" id="gaugeNeedle" />
+              <circle cx="100" cy="110" r="5" class="gauge-hub" />
+            </svg>
+            <div class="gauge-readout">
+              <span class="gauge-score" id="gaugeScore">0</span>
+              <span class="gauge-unit">% MATCH</span>
+            </div>
+          </div>
+
+          <div class="verdict-block">
+            <span class="verdict-label">Recommendation</span>
+            <span class="verdict-badge" id="verdictBadge">—</span>
+            <p class="verdict-reason" id="verdictReason"></p>
+            <div class="submetrics">
+              <div class="submetric">
+                <span class="submetric-val" id="skillOverlapVal">—</span>
+                <span class="submetric-label">Skill coverage</span>
+              </div>
+              <div class="submetric">
+                <span class="submetric-val" id="textSimVal">—</span>
+                <span class="submetric-label">Context similarity</span>
+              </div>
+              <div class="submetric">
+                <span class="submetric-val" id="expVal">—</span>
+                <span class="submetric-label">Experience found</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="skills-grid">
+          <div class="skill-col">
+            <h3 class="skill-col-title matched">Matched Skills <span id="matchedCount">(0)</span></h3>
+            <div class="chip-list" id="matchedList"></div>
+          </div>
+          <div class="skill-col">
+            <h3 class="skill-col-title missing">Missing Skills <span id="missingCount">(0)</span></h3>
+            <div class="chip-list" id="missingList"></div>
+          </div>
+        </div>
+
+        <div class="skill-col extra-col" id="extraSection">
+          <h3 class="skill-col-title extra">Additional Skills on Resume <span id="extraCount">(0)</span></h3>
+          <div class="chip-list" id="extraList"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SCAN LOG -->
+  <section class="panel log-panel">
+    <div class="panel-head">
+      <span class="panel-index">03</span>
+      <h2>Scan Log</h2>
+      <button class="btn-clear" id="clearLogBtn">Clear</button>
+    </div>
+    <div class="log-table-wrap">
+      <table class="log-table" id="logTable">
+        <thead>
+          <tr>
+            <th>Resume</th>
+            <th>Role</th>
+            <th>Score</th>
+            <th>Recommendation</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody id="logTableBody">
+          <tr class="log-empty-row"><td colspan="5">No scans yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>RecruitIQ · Python · FastAPI · scikit-learn · SQLite</span>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
